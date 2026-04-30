@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>상식 퀴즈</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <div id="screen-home" class="screen active">
+            <div class="home-content">
+                <div class="home-icon">🧠</div>
+                <h1>상식 퀴즈</h1>
+                <p class="subtitle">한국사 · 과학 · 지리 · 일반상식</p>
+                <p class="description">4개 카테고리, 각 10문항으로 구성됩니다.<br>총 40문제를 풀고 순위표에 도전하세요!</p>
+            </div>
+            <div class="home-actions">
+                <button class="btn btn-primary btn-lg" onclick="router.navigate('category')">
+                    <span class="btn-icon">🎮</span> 게임 시작
+                </button>
+                <button class="btn btn-secondary btn-lg" onclick="router.navigate('leaderboard')">
+                    <span class="btn-icon">🏆</span> 순위표
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-category" class="screen">
+            <div class="total-score-display">
+                <span>총 누적 점수</span>
+                <strong id="total-score">0</strong>
+            </div>
+            <h2>카테고리 선택</h2>
+            <div class="category-grid" id="category-grid"></div>
+            <button class="btn btn-back" onclick="router.navigate('home')">뒤로가기</button>
+        </div>
+
+        <div id="screen-quiz" class="screen">
+            <div class="quiz-header">
+                <span class="quiz-category" id="quiz-category"></span>
+                <div class="quiz-progress-container">
+                    <span class="quiz-progress" id="quiz-progress"></span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="quiz-content">
+                <p class="quiz-question" id="quiz-question"></p>
+                <div class="quiz-options" id="quiz-options"></div>
+                <div class="quiz-feedback" id="quiz-feedback"></div>
+            </div>
+            <div class="quiz-footer">
+                <div class="score-display">
+                    <span class="score-icon">⭐</span>
+                    <span>점수: <strong id="current-score">0</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-cat-result" class="screen">
+            <h2 id="cat-result-title">카테고리 결과</h2>
+            <div class="result-card">
+                <div class="cat-score" id="cat-score"></div>
+                <div class="result-visual">
+                    <div class="result-correct">
+                        <span class="result-count" id="correct-count">0</span>
+                        <span class="result-label">정답</span>
+                    </div>
+                    <div class="result-wrong">
+                        <span class="result-count" id="wrong-count">0</span>
+                        <span class="result-label">오답</span>
+                    </div>
+                </div>
+                <div class="result-message" id="cat-result-message"></div>
+            </div>
+            <div class="result-actions" id="cat-result-actions"></div>
+        </div>
+
+        <div id="screen-result" class="screen">
+            <h2>최종 결과</h2>
+            <div class="result-card">
+                <div class="grade-badge" id="grade-badge"></div>
+                <div class="result-score">
+                    <span class="score-value" id="result-score">0</span>
+                    <span class="score-max">/ 400</span>
+                </div>
+                <div class="result-percentage" id="result-percentage"></div>
+                <div class="result-message" id="result-message"></div>
+                <div class="category-bars" id="category-bars"></div>
+            </div>
+            <div class="nickname-section" id="nickname-section">
+                <div class="nickname-form">
+                    <input type="text" id="nickname-input" placeholder="닉네임을 입력하세요" maxlength="10">
+                    <button class="btn btn-primary" onclick="router.registerScore()">순위 등록</button>
+                </div>
+            </div>
+            <div class="result-actions" id="result-actions">
+                <button class="btn btn-secondary" onclick="router.navigate('leaderboard')">
+                    <span class="btn-icon">🏆</span> 순위표 보기
+                </button>
+                <button class="btn btn-primary" onclick="router.startNewGame()">
+                    <span class="btn-icon">🔄</span> 다시 하기
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-leaderboard" class="screen">
+            <h2>🏆 순위표</h2>
+            <div class="leaderboard-table" id="leaderboard-table">
+                <div class="table-header">
+                    <span class="col-rank">순위</span>
+                    <span class="col-name">닉네임</span>
+                    <span class="col-score">점수</span>
+                    <span class="col-grade">등급</span>
+                </div>
+                <div class="table-body" id="leaderboard-list"></div>
+            </div>
+            <button class="btn btn-back" onclick="router.navigate('home')">돌아가기</button>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

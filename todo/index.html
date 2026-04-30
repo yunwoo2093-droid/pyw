@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 할일</title>
+    <style>
+        :root {
+            --color-work: #4F8EF7;
+            --color-personal: #F7874F;
+            --color-study: #6BC47A;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #333;
+        }
+
+        #progress {
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        #progress .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        #progress .progress-bar {
+            height: 100%;
+            background: #4F8EF7;
+            transition: width 0.3s ease;
+        }
+
+        #category-tabs button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: #e0e0e0;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            position: relative;
+        }
+
+        #category-tabs button .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4444;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        #category-tabs button.active {
+            background: #333;
+            color: white;
+        }
+
+        #input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #input-area input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        #input-area select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        #input-area button {
+            padding: 10px 20px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        #todo-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #todo-list li {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            padding-left: 16px;
+            border-bottom: 1px solid #eee;
+            position: relative;
+        }
+
+        #todo-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+        }
+
+        #todo-list li.category-work::before {
+            background: var(--color-work);
+        }
+
+        #todo-list li.category-personal::before {
+            background: var(--color-personal);
+        }
+
+        #todo-list li.category-study::before {
+            background: var(--color-study);
+        }
+
+        #todo-list li.completed .todo-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        #todo-list li .todo-checkbox {
+            margin-right: 10px;
+        }
+
+        #todo-list li .todo-text {
+            flex: 1;
+        }
+
+        #todo-list li input.edit-input {
+            flex: 1;
+            padding: 4px 8px;
+            font-size: 14px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .todo-actions {
+            display: none;
+            gap: 8px;
+            position: absolute;
+            right: 10px;
+        }
+
+        .todo-actions button {
+            padding: 4px 8px;
+            font-size: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .todo-actions .edit-btn {
+            background: #4F8EF7;
+            color: white;
+        }
+
+        .todo-actions .delete-btn {
+            background: #ff4444;
+            color: white;
+        }
+
+        footer {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        footer button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>오늘의 할일</h1>
+        </header>
+
+        <section id="progress">
+            완료 0 / 전체 0
+        </section>
+
+        <nav id="category-tabs">
+            <button class="active" data-category="all" aria-label="전체 탭">전체<span class="badge"></span></button>
+            <button data-category="work" aria-label="업무 탭">업무<span class="badge"></span></button>
+            <button data-category="personal" aria-label="개인 탭">개인<span class="badge"></span></button>
+            <button data-category="study" aria-label="공부 탭">공부<span class="badge"></span></button>
+        </nav>
+
+        <section id="input-area">
+            <input type="text" placeholder="할일을 입력하세요" aria-label="할일 입력">
+            <select aria-label="카테고리 선택">
+                <option value="work">업무</option>
+                <option value="personal">개인</option>
+                <option value="study">공부</option>
+            </select>
+            <button aria-label="할일 추가">추가</button>
+        </section>
+
+        <ul id="todo-list">
+        </ul>
+
+        <footer>
+            <button aria-label="완료 항목 삭제">완료 항목 삭제</button>
+        </footer>
+    </div>
+    <script>
+        const STORAGE_KEY = 'todos_app_v1';
+        let todos = [];
+
+        function loadTodos() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveTodos() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+        }
+
+        function addTodo(text, category) {
+            const todo = {
+                id: Date.now().toString() + Math.random().toString(36).slice(2),
+                text: text,
+                category: category,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+            todos.push(todo);
+            saveTodos();
+            return todo;
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(t => t.id !== id);
+            saveTodos();
+        }
+
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                saveTodos();
+            }
+        }
+
+        function updateTodo(id, newText) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.text = newText;
+                saveTodos();
+            }
+        }
+
+        todos = loadTodos();
+
+        let currentTab = 'all';
+
+        function updateProgress() {
+            const progress = document.getElementById('progress');
+            const total = todos.length;
+            const completed = todos.filter(t => t.completed).length;
+
+            if (total === 0) {
+                progress.innerHTML = '할 일을 추가해보세요!';
+                return;
+            }
+
+            if (completed === total) {
+                progress.innerHTML = `
+                    <div>모두 완료했어요! 🎉</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 100%"></div>
+                    </div>
+                `;
+                return;
+            }
+
+            const percent = Math.round((completed / total) * 100);
+            progress.innerHTML = `
+                <div>완료 ${completed} / 전체 ${total}</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: ${percent}%"></div>
+                </div>
+            `;
+        }
+
+        function updateTabBadges() {
+            const tabs = document.querySelectorAll('#category-tabs button');
+            const categories = [
+                { key: 'all', label: '전체' },
+                { key: 'work', label: '업무' },
+                { key: 'personal', label: '개인' },
+                { key: 'study', label: '공부' }
+            ];
+
+            tabs.forEach((tab, index) => {
+                const category = categories[index].key;
+                const count = category === 'all'
+                    ? todos.filter(t => !t.completed).length
+                    : todos.filter(t => t.category === category && !t.completed).length;
+
+                const badge = tab.querySelector('.badge');
+                badge.textContent = count > 0 ? count : '';
+            });
+        }
+
+        function renderTodos(filterCategory = 'all') {
+            currentTab = filterCategory;
+            const todoList = document.getElementById('todo-list');
+            const deleteBtn = document.querySelector('footer button');
+
+            let filtered = filterCategory === 'all'
+                ? todos
+                : todos.filter(t => t.category === filterCategory);
+
+            const activeTodos = filtered.filter(t => !t.completed);
+            const completedTodos = filtered.filter(t => t.completed);
+            const sorted = [...activeTodos, ...completedTodos];
+
+            if (sorted.length === 0) {
+                todoList.innerHTML = '<li class="empty-message">할일이 없어요. 새 항목을 추가해보세요.</li>';
+            } else {
+                todoList.innerHTML = sorted.map(todo => `
+                    <li data-id="${todo.id}" class="${todo.completed ? 'completed' : ''} category-${todo.category}">
+                        <input type="checkbox" class="todo-checkbox" id="cb-${todo.id}" ${todo.completed ? 'checked' : ''}>
+                        <label for="cb-${todo.id}" class="todo-text">${escapeHtml(todo.text)}</label>
+                        <div class="todo-actions">
+                            <button class="edit-btn" aria-label="수정">수정</button>
+                            <button class="delete-btn" aria-label="삭제">삭제</button>
+                        </div>
+                    </li>
+                `).join('');
+            }
+
+            const hasCompleted = todos.some(t => t.completed);
+            deleteBtn.disabled = !hasCompleted;
+
+            document.querySelectorAll('#category-tabs button').forEach((btn, index) => {
+                const labels = ['전체', '업무', '개인', '공부'];
+                btn.classList.toggle('active', labels[index] === (filterCategory === 'all' ? '전체' : getCategoryLabel(filterCategory)));
+            });
+
+            updateProgress();
+            updateTabBadges();
+        }
+
+        function getCategoryLabel(category) {
+            const labels = { work: '업무', personal: '개인', study: '공부' };
+            return labels[category] || '전체';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function handleAddTodo() {
+            const input = document.querySelector('#input-area input[type="text"]');
+            const select = document.querySelector('#input-area select');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            addTodo(text, select.value);
+            input.value = '';
+            renderTodos(currentTab);
+        }
+
+        document.querySelector('#input-area button').addEventListener('click', handleAddTodo);
+        document.querySelector('#input-area input[type="text"]').addEventListener('keypress', e => {
+            if (e.key === 'Enter') handleAddTodo();
+        });
+
+        document.querySelector('#todo-list').addEventListener('click', e => {
+            const li = e.target.closest('li');
+            if (!li) return;
+            const id = li.dataset.id;
+
+            if (e.target.classList.contains('todo-checkbox')) {
+                toggleTodo(id);
+                renderTodos(currentTab);
+            } else if (e.target.classList.contains('delete-btn')) {
+                deleteTodo(id);
+                renderTodos(currentTab);
+            } else if (e.target.classList.contains('edit-btn')) {
+                const label = li.querySelector('.todo-text');
+                const currentText = label.textContent;
+                label.outerHTML = `<input type="text" class="edit-input" value="${escapeHtml(currentText)}">`;
+                const input = li.querySelector('.edit-input');
+                input.focus();
+
+                const finishEdit = () => {
+                    const newText = input.value.trim();
+                    if (newText) {
+                        updateTodo(id, newText);
+                    }
+                    renderTodos(currentTab);
+                };
+
+                input.addEventListener('keypress', e => {
+                    if (e.key === 'Enter') finishEdit();
+                });
+                input.addEventListener('blur', finishEdit);
+            }
+        });
+
+        document.querySelector('#category-tabs').addEventListener('click', e => {
+            const btn = e.target.closest('button');
+            if (btn) {
+                renderTodos(btn.dataset.category);
+            }
+        });
+
+        document.querySelector('footer button').addEventListener('click', () => {
+            todos = todos.filter(t => !t.completed);
+            saveTodos();
+            renderTodos(currentTab);
+        });
+
+        renderTodos();
+    </script>
+</body>
+</html>
